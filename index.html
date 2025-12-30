@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏎️ Portfolio Racing - Oktavianus Sihotang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            background: #2d2d2d;
+        }
+
+        .ui {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 1000;
+            font-size: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            font-weight: bold;
+        }
+
+        .start-screen, .modal-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        h1 {
+            font-size: 4rem;
+            background: linear-gradient(45deg, #ff0000, #ff6600, #ffff00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            animation: glow 2s infinite;
+            text-transform: uppercase;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1) drop-shadow(0 0 20px #ff0000); }
+            50% { filter: brightness(1.5) drop-shadow(0 0 40px #ff6600); }
+        }
+
+        .instructions {
+            font-size: 1rem;
+            color: #00ff00;
+            line-height: 2;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #ff0000, #ff6600);
+            border: 3px solid #ffff00;
+            color: #fff;
+            padding: 20px 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.8);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #00ff00;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: #fff;
+            text-align: left;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
+        }
+
+        .modal-content h2 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .modal-content p {
+            line-height: 1.8;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3rem;
+            color: #ff0000;
+            cursor: pointer;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .skill-item {
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 4px solid #00ff00;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .victory-content {
+            background: linear-gradient(135deg, #ff0000, #ff6600);
+            padding: 40px;
+            border-radius: 20px;
+            color: #fff;
+            max-width: 700px;
+            border: 3px solid #ffff00;
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.8);
+        }
+
+        .victory-content h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #000;
+        }
+
+        .contact-box {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            border: 2px solid #ffff00;
+        }
+
+        .contact-box p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .speed-meter {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .speed-value {
+            font-size: 3rem;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+        }
+
+        .speed-label {
+            font-size: 1rem;
+            color: #fff;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .instructions { font-size: 0.8rem; }
+            .ui { font-size: 14px; }
+            button { font-size: 1rem; padding: 15px 30px; }
+            .speed-meter { bottom: 100px; right: 20px; padding: 10px; }
+            .speed-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <h1>🏎️ PORTFOLIO RACING</h1>
+        <div class="instructions">
+            RACE TO COLLECT PORTFOLIO ITEMS!<br><br>
+            🎮 CONTROLS:<br>
+            ⬅️ A / ← = MOVE LEFT<br>
+            ➡️ D / → = MOVE RIGHT<br>
+            ⬆️ W / ↑ = SPEED UP<br>
+            ⬇️ S / ↓ = SLOW DOWN<br><br>
+            🏁 COLLECT 10 ITEMS = UNLOCK PORTFOLIO<br>
+            🚗 AVOID OTHER CARS!<br>
+            💨 REACH 1000M TO WIN!
+        </div>
+        <button onclick="startGame()">🏁 START RACE</button>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- UI -->
+    <div class="ui">
+        <div>🏁 ITEMS: <span id="items">0</span>/10</div>
+        <div>📏 DISTANCE: <span id="distance">0</span>M</div>
+        <div>⭐ SCORE: <span id="score">0</span></div>
+    </div>
+
+    <!-- Speed Meter -->
+    <div class="speed-meter">
+        <div class="speed-value" id="speedValue">0</div>
+        <div class="speed-label">KM/H</div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-screen hidden" id="infoModal">
+        <span class="modal-close" onclick="closeModal()">✖</span>
+        <div class="modal-content">
+            <h2 id="modalTitle"></h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div class="modal-screen hidden" id="victoryScreen">
+        <div class="victory-content">
+            <h2>🏆 RACE WON! 🏆</h2>
+            <p style="font-size: 18px; margin: 20px 0;">
+                Congratulations! You've completed the race and unlocked the complete portfolio!
+            </p>
+            <div class="contact-box">
+                <h3 style="color: #ffff00; margin-bottom: 15px;">📞 CONTACT INFORMATION</h3>
+                <p>📧 Email: oktavianus.sihotang@email.com</p>
+                <p>📱 Phone: 0821-2392-9300</p>
+                <p>📍 Location: Jakarta, Indonesia</p>
+                <p>💼 LinkedIn: linkedin.com/in/oktavianussihotang</p>
+                <p>🐙 GitHub: github.com/oktavianussihotang</p>
+            </div>
+            <button onclick="location.reload()">🔄 RACE AGAIN</button>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div class="modal-screen hidden" id="gameOverScreen">
+        <h1 style="color: #ff0000;">💥 CRASH!</h1>
+        <p style="color: #fff; font-size: 1.5rem; margin: 20px 0;">You hit another car!</p>
+        <button onclick="location.reload()">🔄 TRY AGAIN</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Game state
+        const game = {
+            running: false,
+            score: 0,
+            items: 0,
+            distance: 0,
+            speed: 0,
+            maxSpeed: 15,
+            acceleration: 0.2,
+            deceleration: 0.1,
+            keys: {},
+            roadScroll: 0,
+            collectedItems: new Set()
+        };
+
+        // Player car
+        const player = {
+            x: canvas.width / 2 - 25,
+            y: canvas.height - 150,
+            width: 50,
+            height: 80,
+            color: '#ff0000'
+        };
+
+        // Road lanes
+        const laneWidth = 100;
+        const lanes = [
+            canvas.width / 2 - laneWidth * 1.5,
+            canvas.width / 2 - laneWidth * 0.5,
+            canvas.width / 2 + laneWidth * 0.5,
+            canvas.width / 2 + laneWidth * 1.5
+        ];
+
+        // Portfolio data
+        const portfolioData = [
+            {
+                id: 'about',
+                title: '👤 ABOUT ME',
+                content: `
+                    <p><strong>Full Stack Developer</strong> with 5+ years of experience</p>
+                    <p>✅ 16+ Projects Completed</p>
+                    <p>✅ 10+ Technologies Mastered</p>
+                    <p>✅ 8+ Enterprise Clients</p>
+                `
+            },
+            {
+                id: 'skills1',
+                title: '🌐 WEB DEVELOPMENT',
+                content: `
+                    <div class="skill-item">HTML / CSS / JavaScript - Expert</div>
+                    <div class="skill-item">PHP - Advanced</div>
+                    <div class="skill-item">Python - Advanced</div>
+                    <div class="skill-item">Java - Intermediate</div>
+                `
+            },
+            {
+                id: 'skills2',
+                title: '🔧 CRM & TOOLS',
+                content: `
+                    <div class="skill-item">WordPress / DIVI</div>
+                    <div class="skill-item">Zoho CRM</div>
+                    <div class="skill-item">Salesforce</div>
+                    <div class="skill-item">Zendesk / Creatio CRM</div>
+                `
+            },
+            {
+                id: 'project1',
+                title: '⏰ ATTENDANCE SYSTEM',
+                content: `<p>Employee attendance management with real-time tracking and HR integration.</p>`
+            },
+            {
+                id: 'project2',
+                title: '📦 ASSET MANAGEMENT',
+                content: `<p>Asset tracking system with QR codes and reporting tools.</p>`
+            },
+            {
+                id: 'project3',
+                title: '🚕 ZOHO CRM - BLUEBIRD',
+                content: `<p>CRM implementation for Indonesia's leading taxi company.</p>`
+            },
+            {
+                id: 'project4',
+                title: '📡 SALESFORCE - XL AXIATA',
+                content: `<p>Salesforce CRM for major telecommunications provider.</p>`
+            },
+            {
+                id: 'project5',
+                title: '✈️ SALESFORCE - AIRPORT',
+                content: `<p>Salesforce for Indonesia's airport management.</p>`
+            },
+            {
+                id: 'project6',
+                title: '🏦 CREATIO CRM - BSM',
+                content: `<p>Creatio CRM for Indonesia's largest Islamic bank.</p>`
+            },
+            {
+                id: 'project7',
+                title: '🎓 SCHOOL SYSTEMS',
+                content: `<p>LMS, PPDB, and complete school management systems.</p>`
+            }
+        ];
+
+        // Collectible items
+        const items = [];
+        
+        // Other cars (obstacles)
+        const cars = [];
+
+        // Input
+        window.addEventListener('keydown', (e) => {
+            game.keys[e.key.toLowerCase()] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            game.keys[e.key.toLowerCase()] = false;
+        });
+
+        // Mobile touch controls
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            
+            const diffX = touchX - touchStartX;
+            const diffY = touchY - touchStartY;
+            
+            if (Math.abs(diffX) > 10) {
+                if (diffX > 0) {
+                    player.x += 5;
+                } else {
+                    player.x -= 5;
+                }
+                touchStartX = touchX;
+            }
+            
+            if (Math.abs(diffY) > 10) {
+                if (diffY < 0) {
+                    game.keys['w'] = true;
+                } else {
+                    game.keys['s'] = true;
+                }
+            }
+        });
+
+        canvas.addEventListener('touchend', () => {
+            game.keys['w'] = false;
+            game.keys['s'] = false;
+        });
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            game.running = true;
+            spawnInitialCars();
+            gameLoop();
+        }
+
+        function spawnInitialCars() {
+            for (let i = 0; i < 5; i++) {
+                spawnCar();
+            }
+        }
+
+        function spawnCar() {
+            const lane = lanes[Math.floor(Math.random() * lanes.length)];
+            cars.push({
+                x: lane,
+                y: -100 - Math.random() * 500,
+                width: 50,
+                height: 80,
+                speed: 2 + Math.random() * 3,
+                color: ['#0000ff', '#00ff00', '#ffff00', '#ff00ff'][Math.floor(Math.random() * 4)]
+            });
+        }
+
+        function spawnItem() {
+            if (items.length < 3 && Math.random() < 0.02) {
+                const lane = lanes[Math.floor(Math.random() * lanes.length)];
+                const dataIndex = Math.floor(Math.random() * portfolioData.length);
+                items.push({
+                    x: lane,
+                    y: -50,
+                    width: 40,
+                    height: 40,
+                    data: portfolioData[dataIndex]
+                });
+            }
+        }
+
+        function closeModal() {
+            if (modalTimeout) {
+                clearTimeout(modalTimeout);
+                modalTimeout = null;
+            }
+            document.getElementById('infoModal').classList.add('hidden');
+        }
+
+        function collectItem(item) {
+            if (game.collectedItems.has(item.data.id)) {
+                return;
+            }
+            
+            game.collectedItems.add(item.data.id);
+            game.items++;
+            game.score += 100;
+            
+            updateUI();
+            showModal(item.data);
+        }
+
+        let modalTimeout = null;
+        
+        function showModal(data) {
+            // Clear previous timeout
+            if (modalTimeout) {
+                clearTimeout(modalTimeout);
+            }
+            
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalContent').innerHTML = data.content;
+            document.getElementById('infoModal').classList.remove('hidden');
+            
+            // Auto close after 3 seconds
+            modalTimeout = setTimeout(() => {
+                closeModal();
+            }, 3000);
+        }
+
+        function updateUI() {
+            document.getElementById('items').textContent = game.items;
+            document.getElementById('distance').textContent = Math.floor(game.distance);
+            document.getElementById('score').textContent = game.score;
+            document.getElementById('speedValue').textContent = Math.floor(game.speed * 10);
+        }
+
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        function gameOver() {
+            game.running = false;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+        }
+
+        function checkVictory() {
+            if (game.distance >= 1000) {
+                game.running = false;
+                document.getElementById('victoryScreen').classList.remove('hidden');
+            }
+        }
+
+        function gameLoop() {
+            if (!game.running) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update speed
+            if (game.keys['w'] || game.keys['arrowup']) {
+                game.speed = Math.min(game.speed + game.acceleration, game.maxSpeed);
+            } else if (game.keys['s'] || game.keys['arrowdown']) {
+                game.speed = Math.max(game.speed - game.deceleration * 2, 0);
+            } else {
+                game.speed = Math.max(game.speed - game.deceleration, 5);
+            }
+
+            // Update player position
+            if (game.keys['a'] || game.keys['arrowleft']) {
+                player.x -= 8;
+            }
+            if (game.keys['d'] || game.keys['arrowright']) {
+                player.x += 8;
+            }
+
+            // Keep player in bounds (with proper lane boundaries)
+            const minX = lanes[0];
+            const maxX = lanes[lanes.length - 1];
+            player.x = Math.max(minX, Math.min(player.x, maxX));
+
+            // Update distance
+            game.distance += game.speed * 0.1;
+            game.roadScroll += game.speed;
+
+            // Draw road
+            ctx.fillStyle = '#2d2d2d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grass
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, 0, lanes[0] - 50, canvas.height);
+            ctx.fillRect(lanes[3] + 100, 0, canvas.width, canvas.height);
+
+            // Draw road lines
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 5;
+            ctx.setLineDash([30, 30]);
+            for (let i = 0; i < lanes.length - 1; i++) {
+                const x = (lanes[i] + lanes[i + 1]) / 2;
+                ctx.beginPath();
+                ctx.moveTo(x, -game.roadScroll % 60);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Spawn and update cars
+            if (cars.length < 8 && Math.random() < 0.03) {
+                spawnCar();
+            }
+            
+            for (let i = cars.length - 1; i >= 0; i--) {
+                const car = cars[i];
+                car.y += game.speed - car.speed;
+                
+                // Draw car
+                ctx.fillStyle = car.color;
+                ctx.fillRect(car.x, car.y, car.width, car.height);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(car.x + 10, car.y + 10, 10, 15);
+                ctx.fillRect(car.x + 30, car.y + 10, 10, 15);
+                
+                // Check collision
+                if (checkCollision(player, car)) {
+                    gameOver();
+                    return;
+                }
+                
+                // Remove off-screen cars
+                if (car.y > canvas.height + 100) {
+                    cars.splice(i, 1);
+                }
+            }
+
+            // Spawn and update items
+            spawnItem();
+            
+            for (let i = items.length - 1; i >= 0; i--) {
+                const item = items[i];
+                item.y += game.speed;
+                
+                // Draw item (star)
+                ctx.save();
+                ctx.translate(item.x + 20, item.y + 20);
+                ctx.rotate(Date.now() / 500);
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                for (let j = 0; j < 5; j++) {
+                    const angle = (j * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const x = Math.cos(angle) * 20;
+                    const y = Math.sin(angle) * 20;
+                    if (j === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#ff8800';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+                
+                // Check collection
+                if (checkCollision(player, item)) {
+                    collectItem(item);
+                    items.splice(i, 1);
+                    continue;
+                }
+                
+                // Remove off-screen items
+                if (item.y > canvas.height + 100) {
+                    items.splice(i, 1);
+                }
+            }
+
+            // Draw player car
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 10, player.y + 10, 10, 15);
+            ctx.fillRect(player.x + 30, player.y + 10, 10, 15);
+            ctx.fillRect(player.x + 10, player.y + 55, 10, 15);
+            ctx.fillRect(player.x + 30, player.y + 55, 10, 15);
+
+            // Update UI
+            updateUI();
+
+            // Check victory
+            checkVictory();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
